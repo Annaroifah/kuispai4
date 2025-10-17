@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif PAI: Cabang-cabang Iman</title>
+    <style>
+        /*
+        =======================================================================
+        BAGIAN CSS: STYLING ELEGAN, MODERN, RESPONSIVE, BIRU-PUTIH
+        =======================================================================
+        */
+        :root {
+            --primary-color: #007bff; /* Biru Cerah */
+            --secondary-color: #f8f9fa; /* Putih/Abu Muda untuk Latar */
+            --text-color: #343a40; /* Hitam Pudar */
+            --card-bg: #ffffff; /* Putih untuk Card */
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Container utama menyerupai aplikasi profesional */
+        .quiz-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px var(--shadow-light);
+            padding: 30px;
+            transition: box-shadow var(--transition-speed);
+        }
+
+        /* Header */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Card Soal dan Opsi */
+        #quiz-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Bayangan lembut */
+            margin-bottom: 20px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            /* Animasi Transisi Halus antar Soal */
+            animation: fadeIn var(--transition-speed) ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pertanyaan */
+        #question-text {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        /* Opsi Jawaban */
+        .option {
+            display: block;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: 2px solid #ced4da;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), border-color var(--transition-speed), transform 0.1s;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Gaya Opsi yang dipilih (Jawaban Pengguna) */
+        .option.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Tombol Navigasi */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color var(--transition-speed), opacity var(--transition-speed), transform 0.1s;
+        }
+
+        /* Tombol Selanjutnya/Kirim */
+        #next-btn, #submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            flex-grow: 1;
+        }
+
+        /* Tombol Sebelumnya */
+        #prev-btn {
+            background-color: #6c757d; /* Abu-abu untuk tombol sekunder */
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Tampilan Skor Akhir */
+        #result-container {
+            text-align: center;
+            padding: 40px 20px;
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none; /* Sembunyikan di awal */
+        }
+
+        #score-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 15px;
+            display: block;
+        }
+
+        /* Responsif */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .navigation {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>Kuis PAI: Cabang-cabang Iman</h1>
+
+        <div id="quiz-area">
+            <div id="quiz-card">
+                <p><strong>Soal <span id="question-number">1</span>/10</strong></p>
+                <div id="question-text"></div>
+                <div id="options-container">
+                    </div>
+            </div>
+
+            <div class="navigation">
+                <button id="prev-btn" class="btn">← Sebelumnya</button>
+                <button id="next-btn" class="btn">Selanjutnya →</button>
+            </div>
+        </div>
+
+        <div id="result-container">
+            <h2>🎉 Kuis Selesai! 🎉</h2>
+            <p>Terima kasih telah menyelesaikan kuis ini.</p>
+            <p id="score-text">Skor Akhir Anda adalah:</p>
+            <span id="score-display">0 dari 10</span>
+        </div>
+    </div>
+
+    <script>
+        /*
+        =======================================================================
+        BAGIAN JAVASCRIPT: LOGIKA APLIKASI KUIS MURNI
+        =======================================================================
+        */
+
+        // 1. Data Soal Pilihan Ganda (10 Soal tentang Cabang Iman)
+        const questions = [
+            {
+                question: "Cabang iman yang paling tinggi nilainya dalam Islam adalah...",
+                options: ["A. Jujur dalam perkataan", "B. Malu (Haya')", "C. Ucapan Syahadat", "D. Menjaga lisan"],
+                answer: "C. Ucapan Syahadat"
+            },
+            {
+                question: "Dalam hadis yang diriwayatkan oleh Imam Muslim, iman memiliki lebih dari 60 atau 70 cabang. Cabang yang paling rendah adalah...",
+                options: ["A. Menyingkirkan gangguan dari jalan", "B. Bersedekah kepada fakir miskin", "C. Shalat lima waktu", "D. Berbakti kepada orang tua"],
+                answer: "A. Menyingkirkan gangguan dari jalan"
+            },
+            {
+                question: "Cabang iman yang berkaitan dengan hati (Qalbiyah) adalah...",
+                options: ["A. Berpuasa Ramadhan", "B. Membaca Al-Qur'an", "C. Takut kepada Allah (Khauf)", "D. Berjihad di jalan Allah"],
+                answer: "C. Takut kepada Allah (Khauf)"
+            },
+            {
+                question: "Salah satu cabang iman yang diwujudkan melalui lisan (Lisan) adalah...",
+                options: ["A. Mencintai Rasulullah ﷺ", "B. Menunaikan zakat", "C. Membaca 'Tasbih' (Subhanallah)", "D. Sabar menghadapi cobaan"],
+                answer: "C. Membaca 'Tasbih' (Subhanallah)"
+            },
+            {
+                question: "Melaksanakan shalat lima waktu termasuk cabang iman yang diwujudkan melalui...",
+                options: ["A. Hati", "B. Lisan", "C. Anggota Badan (Jawarih)", "D. Pikiran"],
+                answer: "C. Anggota Badan (Jawarih)"
+            },
+            {
+                question: "Cabang iman berupa 'Malu' (Al-Haya) ditempatkan sebagai bagian dari iman karena...",
+                options: ["A. Mendorong seseorang untuk berbuat dosa", "B. Menghalangi seseorang dari perbuatan maksiat", "C. Menjadikan seseorang sombong", "D. Hanya berlaku untuk wanita"],
+                answer: "B. Menghalangi seseorang dari perbuatan maksiat"
+            },
+            {
+                question: "Cabang iman yang termasuk rukun iman adalah...",
+                options: ["A. Menyambung silaturahmi", "B. Beriman kepada Qada' dan Qadar", "C. Menepati janji", "D. Berpakaian sopan"],
+                answer: "B. Beriman kepada Qada' dan Qadar"
+            },
+            {
+                question: "Manakah yang BUKAN merupakan cabang iman yang diwujudkan dengan amal perbuatan (Anggota Badan)?",
+                options: ["A. Menjaga kebersihan", "B. Membayar hutang dengan jujur", "C. Cinta tanah air", "D. Mandi janabah"],
+                answer: "C. Cinta tanah air" // Cinta tanah air adalah amal hati (Qalbiyah)
+            },
+            {
+                question: "Keimanan seseorang tidak akan sempurna tanpa mengimani cabang-cabang iman yang berjumlah...",
+                options: ["A. 6 Rukun Iman", "B. 5 Rukun Islam", "C. Lebih dari 70 cabang", "D. 99 Asmaul Husna"],
+                answer: "C. Lebih dari 70 cabang"
+            },
+            {
+                question: "Salah satu contoh cabang iman berupa amal perbuatan (Jawarih) yang terkait dengan sosial adalah...",
+                options: ["A. Ikhlas dalam beramal", "B. Berdakwah dan amar ma'ruf nahi munkar", "C. Berdoa dalam shalat", "D. Membaca sholawat"],
+                answer: "B. Berdakwah dan amar ma'ruf nahi munkar"
+            }
+        ];
+
+        // Variabel Status Kuis
+        let currentQuestionIndex = 0;
+        const userAnswers = new Array(questions.length).fill(null); // Menyimpan jawaban pengguna
+        let isQuizFinished = false;
+
+        // Elemen DOM
+        const quizArea = document.getElementById('quiz-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resultContainer = document.getElementById('result-container');
+        const scoreDisplay = document.getElementById('score-display');
+
+        // Fungsi utama untuk menampilkan soal
+        function displayQuestion() {
+            // Animasi transisi halus antar soal
+            quizArea.style.animation = 'none';
+            void quizArea.offsetWidth; // Trigger reflow
+            quizArea.style.animation = 'fadeIn 0.3s ease-out';
+            
+            if (isQuizFinished) return;
+
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // 4. Update nomor soal
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainerEl.innerHTML = ''; // Kosongkan opsi sebelumnya
+
+            // Buat tombol/opsi jawaban
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option');
+                button.textContent = option;
+                button.dataset.value = option; // Simpan nilai opsi
+                
+                // Tandai opsi yang sudah dipilih pengguna (jika ada)
+                if (userAnswers[currentQuestionIndex] === option) {
+                    button.classList.add('selected');
+                }
+
+                // Tambahkan event listener untuk memilih jawaban
+                button.addEventListener('click', selectOption);
+                optionsContainerEl.appendChild(button);
+            });
+
+            // 5. Update tombol navigasi
+            updateNavigationButtons();
+        }
+
+        // Fungsi untuk memilih opsi jawaban
+        function selectOption(event) {
+            const selectedOption = event.target.dataset.value;
+            
+            // Hapus kelas 'selected' dari semua opsi di soal ini
+            document.querySelectorAll('.option').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+
+            // Tambahkan kelas 'selected' ke opsi yang baru dipilih
+            event.target.classList.add('selected');
+            
+            // Simpan jawaban pengguna
+            userAnswers[currentQuestionIndex] = selectedOption;
+        }
+
+        // Fungsi untuk navigasi maju
+        function goToNext() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else if (currentQuestionIndex === questions.length - 1) {
+                // Ini adalah soal terakhir, saatnya menampilkan hasil
+                submitQuiz();
+            }
+        }
+
+        // Fungsi untuk navigasi mundur
+        function goToPrevious() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        // Fungsi untuk mengupdate tampilan tombol navigasi (5)
+        function updateNavigationButtons() {
+            // Tombol Sebelumnya
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Tombol Selanjutnya / Kirim
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Kirim Jawaban (Selesai)';
+                nextBtn.id = 'submit-btn'; // Ganti ID agar style bisa dipertahankan
+            } else {
+                nextBtn.textContent = 'Selanjutnya →';
+                nextBtn.id = 'next-btn'; // Pastikan kembali ke ID awal jika mundur
+            }
+        }
+
+        // Fungsi untuk menghitung dan menampilkan hasil (3)
+        function submitQuiz() {
+            let correctCount = 0;
+            
+            // Hitung skor
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            // Sembunyikan area kuis dan tampilkan hasil
+            quizArea.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // Tampilkan skor akhir
+            scoreDisplay.textContent = `${correctCount} dari ${questions.length}`;
+            isQuizFinished = true;
+        }
+
+        // Event Listeners untuk tombol navigasi
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'next-btn') {
+                goToNext();
+            } else if (e.target.id === 'prev-btn') {
+                goToPrevious();
+            } else if (e.target.id === 'submit-btn') {
+                submitQuiz();
+            }
+        });
+
+        // Inisialisasi: Mulai kuis dengan soal pertama
+        displayQuestion();
+    </script>
+
+</body>
+</html>
